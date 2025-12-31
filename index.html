@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Suwir123 - Mahjong Ways 2 Online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:'Segoe UI',Arial;background:radial-gradient(circle at top,#3b0066,#090010);color:#ffd700;text-align:center;}
+header{padding:15px;font-size:24px;font-weight:bold;background:linear-gradient(90deg,#5a189a,#9d4edd);}
+.panel{margin:10px;background:#1a002b;padding:12px;border-radius:12px;}
+.slot{display:flex;justify-content:center;gap:8px;margin:20px 0;}
+.reel{width:65px;height:65px;font-size:38px;background:#2d004d;border:2px solid #ffd700;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:0.3s;}
+button,input{padding:10px;border-radius:8px;border:none;font-size:16px;}
+button{background:#ffd700;color:#000;margin:5px;}
+footer{font-size:12px;opacity:0.6;margin-top:20px;}
+.bigwin{animation:flash 0.3s infinite alternate;}
+@keyframes flash{from{background:#ffd700;}to{background:#3b0066;}}
+.fall{animation:fall 0.3s;}
+@keyframes fall{from{transform:translateY(-30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+</style>
+</head>
+<body>
+<header>🀄 SUWIR123 – Mahjong Ways 2 Online</header>
+<div class="panel">
+💰 Saldo: <span id="saldo">1000</span> | 🎁 Free Spin: <span id="freespin">0</span> | xMultiplier: <span id="multiplier">1</span>
+</div>
+<div class="panel">
+<input type="number" id="deposit" placeholder="Deposit">
+<button onclick="deposit()">Tambah Saldo</button>
+</div>
+<div class="panel">
+<button onclick="startAuto(10)">Auto Spin 10x</button>
+<button onclick="startAuto(30)">Auto Spin 30x</button>
+<button onclick="startAuto(50)">Auto Spin 50x</button>
+<button onclick="startAuto(70)">Auto Spin 70x</button>
+<button onclick="startAuto(1000)">Auto Spin 1000x</button>
+</div>
+<div class="slot">
+  <div class="reel" id="r1"></div>
+  <div class="reel" id="r2"></div>
+  <div class="reel" id="r3"></div>
+  <div class="reel" id="r4"></div>
+  <div class="reel" id="r5"></div>
+</div>
+<button onclick="spin()">SPIN</button>
+<div class="panel" id="info">Siap bermain</div>
+<footer>Demo Slot Mahjong | Suwir123 © 2025</footer>
+<audio id="sndSpin" src="spin.mp3"></audio>
+<audio id="sndWin" src="win.mp3"></audio>
+<audio id="sndScatter" src="scatter.mp3"></audio>
+<audio id="sndWild" src="wild.mp3"></audio>
+<audio id="sndBigWin" src="bigwin.mp3"></audio>
+<script>
+let saldo=1000, bet=100;
+let freeSpin=0, multiplier=1;
+let autoSpin=false, autoCount=0;
+const simbol=["🀄","🀐","🀙","🀀","🀗"];
+const scatter="🀫";
+const wild="🀄✨";
+function getScatterPattern(){const pattern=Math.random();if(pattern<0.3)return 3;else if(pattern<0.7)return 1;else return 1;}
+function deposit(){let d=parseInt(deposit.value);if(d>0){saldo+=d;update();info.innerText="Saldo bertambah +"+d;}}
+function spin(){if(!autoSpin&&freeSpin<=0&&saldo<bet)return;if(freeSpin<=0&&saldo<bet){autoSpin=false;return;}sndSpin.play();if(freeSpin>0)freeSpin--;else saldo-=bet;let r=[],scatterCount=0;for(let i=0;i<5;i++){let roll;if(freeSpin>0&&Math.random()<0.15)roll=wild;else if(Math.random()<0.12)roll=scatter;else roll=simbol[Math.floor(Math.random()*simbol.length)];r[i]=roll;if(roll===scatter)scatterCount++;document.getElementById("r"+(i+1)).innerText=roll;document.getElementById("r"+(i+1)).classList.add("fall");}let win=0;let match=r.filter(v=>v===r[0]||v===wild);if(match.length>=3&&r[0]!==scatter)win=bet*(match.length*2);if(scatterCount>=3){freeSpin+=getScatterPattern()*8;multiplier=1;sndScatter.play();info.innerText="🎁 SCATTER! FREE SPIN x"+getScatterPattern();}else if(win>0){if(multiplier===1)multiplier=2;else if(multiplier===2)multiplier=5;else if(multiplier===5)multiplier=10;let total=win*multiplier;saldo+=total;sndWin.play();if(total>=bet*10){document.body.classList.add("bigwin");setTimeout(()=>document.body.classList.remove("bigwin"),1000);}info.innerText="🎉 MENANG "+total+" (x"+multiplier+")";}else info.innerText="Spin...";if(freeSpin===0&&multiplier!==1)multiplier=1;update();}
+function update(){saldo.innerText=saldo;freespin.innerText=freeSpin;multiplier.innerText=multiplier;}
+function startAuto(count){autoSpin=true;autoCount=count;let interval=setInterval(()=>{if(autoCount<=0||saldo<bet){autoSpin=false;clearInterval(interval);return;}spin();autoCount--;},700);}
+</script>
+</body>
+</html>
